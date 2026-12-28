@@ -6,5 +6,8 @@
   "workspaces": [
     "./packages/core",
     "./packages/fluent"
-  ]
+  ],
+  "allowScripts": {
+    "esbuild@0.25.12": true
+  }
 }

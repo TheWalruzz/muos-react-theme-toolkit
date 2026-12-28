@@ -6,18 +6,11 @@ import { BootLogo } from "./components/BootLogo";
 import { Reboot } from "./components/Reboot";
 import { Shutdown } from "./components/Shutdown";
 import { Charging } from "./components/Charging";
-import {
-  Battery7Regular,
-  BrightnessHighRegular,
-  Speaker2Regular,
-} from "@fluentui/react-icons";
-import { OverlayIndicator } from "./components/OverlayIndicator";
 import { defaultCatalogueAssets } from "./assets/alternates/Default";
 import { carouselCatalogueAssets } from "./assets/alternates/Carousel";
 import {
   extend,
   type Resolution,
-  type ScreenConfig,
   type ThemeConfig,
 } from "@mustardos-react-ttk/core";
 import { MainMenu } from "./components/MainMenu";
@@ -25,54 +18,6 @@ import {
   muxploreCarouselThemeJsonTemplate,
   themeJsonTemplate,
 } from "./templates/layout";
-
-const getOverlayScreens = (): ScreenConfig[] => [
-  ...Array.from(Array(10).keys()).map((index) => ({
-    path: `battery_${index}.png`,
-    ignoreInLocalized: true,
-    pathPrefix: "overlay/battery/",
-    overrideResolution: ({ width, height }: Resolution) => ({
-      width: Math.round(width / 3.5),
-      height: Math.round(height / 10),
-    }),
-    render: ({ height }: Resolution) => (
-      <OverlayIndicator
-        index={index}
-        icon={<Battery7Regular fontSize={Math.round(height / 18)} />}
-      />
-    ),
-  })),
-  ...Array.from(Array(10).keys()).map((index) => ({
-    path: `bright_${index}.png`,
-    ignoreInLocalized: true,
-    pathPrefix: "overlay/bright/",
-    overrideResolution: ({ width, height }: Resolution) => ({
-      width: Math.round(width / 3.5),
-      height: Math.round(height / 10),
-    }),
-    render: ({ height }: Resolution) => (
-      <OverlayIndicator
-        index={index}
-        icon={<BrightnessHighRegular fontSize={Math.round(height / 18)} />}
-      />
-    ),
-  })),
-  ...Array.from(Array(10).keys()).map((index) => ({
-    path: `volume_${index}.png`,
-    ignoreInLocalized: true,
-    pathPrefix: "overlay/volume/",
-    overrideResolution: ({ width, height }: Resolution) => ({
-      width: Math.round(width / 3.5),
-      height: Math.round(height / 10),
-    }),
-    render: ({ height }: Resolution) => (
-      <OverlayIndicator
-        index={index}
-        icon={<Speaker2Regular fontSize={Math.round(height / 18)} />}
-      />
-    ),
-  })),
-];
 
 export const fluentLight: ThemeConfig = {
   name: "Fluent Light",
@@ -130,13 +75,6 @@ export const fluentLight: ThemeConfig = {
       render: () => <MainMenu />,
       ignoreInLocalized: true,
     },
-    // overlays for brightness, volume and battery
-    ...getOverlayScreens(),
-    // duplicate the 640x480 as the default overlays
-    ...getOverlayScreens().map((screen) => ({
-      ...screen,
-      ignoreOtherResolutions: true,
-    })),
   ],
   assets,
   templates: [
