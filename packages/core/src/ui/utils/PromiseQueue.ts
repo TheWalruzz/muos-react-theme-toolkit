@@ -13,7 +13,7 @@ export class PromiseQueue<T> {
   private pendingPromises: number;
   private maxConcurrent: number;
 
-  constructor(maxConcurrent = Infinity) {
+  constructor(maxConcurrent = 1) {
     this.queue = [];
     this.pendingPromises = 0;
     this.maxConcurrent = maxConcurrent;
@@ -52,11 +52,11 @@ export class PromiseQueue<T> {
 
   static async all<T>(
     promiseGenerators: PromiseGenerator<T>[],
-    maxConcurrent: number = 8
+    maxConcurrent: number = 8,
   ) {
     const queue = new PromiseQueue<T>(maxConcurrent);
     await Promise.all(
-      promiseGenerators.map((generator) => queue.enqueue(generator))
+      promiseGenerators.map((generator) => queue.enqueue(generator)),
     );
   }
 }
