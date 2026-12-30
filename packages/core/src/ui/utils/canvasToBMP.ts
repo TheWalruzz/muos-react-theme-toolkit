@@ -4,13 +4,14 @@ export class CanvasToBMP {
   private pos = 0;
 
   toArrayBuffer(canvas: HTMLCanvasElement): ArrayBuffer {
+    this.pos = 0;
     const w = canvas.width;
     const h = canvas.height;
     const w4 = w * 4;
     const idata = (
       canvas.getContext("2d") as CanvasRenderingContext2D
     ).getImageData(0, 0, w, h);
-    const data32 = new Uint32Array(idata.data.buffer); // 32-bit representation of canvas
+    const pixels = idata.data;
 
     const stride = Math.floor((32 * w + 31) / 32) * 4; // row length incl. padding
     const pixelArraySize = stride * h; // total bitmap size
@@ -18,12 +19,11 @@ export class CanvasToBMP {
 
     const file = new ArrayBuffer(fileLength); // raw byte buffer (returned)
     this.view = new DataView(file); // handle endian, reg. width etc.
+    const output = new Uint8Array(file);
     let x = 0;
     let y = 0;
     let p = 0;
     let s = 0;
-    let alpha = 0;
-    let abgr = 0;
 
     this.setU16(0x4d42); // BM
     this.setU32(fileLength); // total length
@@ -47,14 +47,20 @@ export class CanvasToBMP {
     this.setU32(0xff000000); // alpha channel mask
     this.setU32(0x57696e20); // " win" color space
 
-    // bitmap data, change order of ABGR to BGRA
+    // bitmap data, change order of RGBA to BGRA
     while (y < h) {
       p = 0x7a + y * stride; // offset + stride x height
       x = 0;
       while (x < w4) {
-        abgr = data32[s++]; // get ABGR
-        alpha = abgr >>> 24; // alpha channel
-        this.view.setUint32(p + x, (abgr << 8) | alpha); // set BGRA
+        const r = pixels[s++];
+        const g = pixels[s++];
+        const b = pixels[s++];
+        const a = pixels[s++];
+
+        output[p + x] = b;
+        output[p + x + 1] = g;
+        output[p + x + 2] = r;
+        output[p + x + 3] = a;
         x += 4;
       }
       y++;
